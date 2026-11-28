@@ -1,0 +1,33 @@
+#
+# rclone configuration. Copy to config/rclone.conf and chmod 600 it.
+#
+# Create the passwords with `rclone obscure <password>`, or set the whole thing
+# up interactively with `rclone config --config config/rclone.conf`.
+#
+# KEEP A COPY OF THIS FILE (or the plain passwords) SOMEWHERE OTHER THAN THE
+# NAS. Without the crypt passwords the backup cannot be decrypted.
+#
+
+# The storage backend. This one is a Hetzner Storage Box over SFTP; any rclone
+# backend works (see https://rclone.org/overview/), but `rclone cryptcheck`
+# needs one that supports MD5 or SHA1 hashes.
+[storagebox]
+type = sftp
+host = uXXXXXX.your-storagebox.de
+port = 23
+user = uXXXXXX
+key_file = /volume1/homes/admin/synobck/config/id_ed25519
+shell_type = unix
+md5sum_command = md5 -r
+sha1sum_command = sha1 -r
+chunk_size = 255k
+concurrency = 128
+
+# Encryption layer on top of the backend. This is the remote the scripts use
+# (BACKUP_REMOTE). Don't change these settings after the first backup.
+[backup]
+type = crypt
+remote = storagebox:
+filename_encoding = base64
+password = <output of rclone obscure>
+password2 = <output of rclone obscure>

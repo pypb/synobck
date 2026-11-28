@@ -1,0 +1,27 @@
+#
+# rclone filter rules, relative to BACKUP_SRC. Copy to config/filter.
+# First match wins. See https://rclone.org/filtering/
+#
+# With RCLONE_DELETE_EXCLUDED=true anything excluded here is removed from
+# the remote on the next sync.
+#
+
+# Synology housekeeping and junk
+- **/@eaDir/**
+- **/#snapshot/**
+- **/#recycle/**
+- **/.cache/**
+- **/__pycache__/**
+- **/tmp/**
+- homes/**/Downloads/**
+
+# Shared folders to back up
++ homes/**
++ docker/**
++ music/**
++ photo/**
+# DSM_BACKUP_DIR from synobck.env
++ internal/backup/**
+
+# Everything else is skipped
+- *
