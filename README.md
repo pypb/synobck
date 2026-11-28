@@ -35,20 +35,24 @@ is used by rclone the same way as the matching command line flag, so
 
 - Synology DSM 7 (the rclone scripts run on any Linux box; only
   `dsm-backup.sh` needs DSM)
-- [rclone](https://rclone.org/downloads/). The Linux static binary works on
-  DSM; drop it in e.g. `/volume1/homes/admin/.local/bin` and set
-  `RCLONE_BIN_DIR`.
+- [rclone](https://rclone.org/downloads/), see [Installing rclone](#installing-rclone)
 - `curl` for notifications and metrics (part of DSM)
 
 ## Setup
 
-1. **Get the code onto the NAS**, e.g. into the admin home:
+1. **Get the code onto the NAS**, e.g. into the admin home. DSM has neither
+   `git` nor `unzip`, but it has `curl` and `tar`:
 
    ```sh
-   cd /volume1/homes/admin
-   git clone https://github.com/pypb/synobck.git
-   cd synobck
+   mkdir -p /volume1/homes/admin/synobck
+   cd /volume1/homes/admin/synobck
+   curl -fsSL https://github.com/pypb/synobck/archive/refs/heads/main.tar.gz \
+     | tar xzf - --strip-components=1
    ```
+
+   To update later, run the same `curl | tar` command again. It only
+   overwrites the files from the repo; your files in `config/` and `log/`
+   stay as they are.
 
 2. **Create the config files** from the examples:
 
@@ -91,6 +95,30 @@ is used by rclone the same way as the matching command line flag, so
    Extra arguments go straight to rclone. Check the log in `LOGDIR`, then run
    it for real. The first sync can take days for a large NAS; `RCLONE_MAX_DURATION`
    stops each run after a while and the next one picks up where it left off.
+
+## Installing rclone
+
+rclone is a single static binary. Its downloads are zip files, and DSM has
+no `unzip`, so use the Python that comes with DSM 7 to extract it. Pick
+`linux-amd64` for Intel/AMD models or `linux-arm64` for ARM ones (check with
+`uname -m`: `x86_64` is amd64, `aarch64` is arm64):
+
+```sh
+cd /tmp
+curl -fsSLO https://downloads.rclone.org/rclone-current-linux-amd64.zip
+python3 -m zipfile -e rclone-current-linux-amd64.zip .
+mkdir -p /volume1/homes/admin/.local/bin
+cp rclone-*-linux-amd64/rclone /volume1/homes/admin/.local/bin/
+chmod 755 /volume1/homes/admin/.local/bin/rclone
+rm -rf rclone-*-linux-amd64*
+/volume1/homes/admin/.local/bin/rclone version
+```
+
+If `python3` isn't there, unzip the download on another computer and upload
+the `rclone` binary with File Station instead.
+
+Then point `RCLONE_BIN_DIR` in `config/synobck.env` at that directory. To
+update rclone later, run `sudo /volume1/homes/admin/.local/bin/rclone selfupdate`.
 
 ## Scheduling
 
